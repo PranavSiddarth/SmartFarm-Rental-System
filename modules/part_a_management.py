@@ -15,9 +15,10 @@ SCHEMAS = {
     EQUIPMENT_FILE: [
         "equipment_id",
         "name",
-        "equipment_type",
-        "owner_id",
-        "rental_price",
+        "category",
+        "owner_name",
+        "owner_contact",
+        "daily_rate",
         "availability",
         "condition",
     ],
@@ -32,9 +33,9 @@ SCHEMAS = {
 }
 
 EQUIPMENT_TYPES = ["Tractor", "Harvester", "Seed Drill", "Irrigation Pump"]
-AVAILABILITY_STATES = ["Available", "Rented", "Unavailable"]
-CONDITION_STATES = ["Good", "Fair", "Needs Maintenance", "Under Maintenance"]
-MAINTENANCE_STATUSES = ["Pending", "In Progress", "Completed"]
+AVAILABILITY_STATES = ["Available", "Rented", "Maintenance"]
+CONDITION_STATES = ["Good", "Fair", "Needs Maintenance"]
+MAINTENANCE_STATUSES = ["Pending", "Completed"]
 
 
 # --- Core CSV Utilities ---
@@ -42,7 +43,7 @@ def init_storage():
     """Create data directory and CSV files with headers if they don't exist."""
     os.makedirs(DATA_DIR, exist_ok=True)
     for filepath, headers in SCHEMAS.items():
-        if not os.path.exists(filepath):
+        if not os.path.exists(filepath) or os.path.getsize(filepath) == 0:
             with open(filepath, mode="w", newline="", encoding="utf-8") as f:
                 writer = csv.writer(f)
                 writer.writerow(headers)
@@ -303,7 +304,7 @@ def add_equipment():
         print(f"Error: Equipment ID '{eq_id}' already exists.")
         return
 
-    eq_type = prompt_choice("Equipment Type:", EQUIPMENT_TYPES, allow_custom=True)
+    eq_type = prompt_choice("Equipment Category:", EQUIPMENT_TYPES, allow_custom=True)
     name = input(f"Equipment Model/Name (e.g., Mahindra 575 {eq_type}): ").strip()
     if not name:
         print("Error: Equipment name is required.")
@@ -316,20 +317,22 @@ def add_equipment():
         owner_id = add_owner()
         if not owner_id:
             return
-    elif not get_owner(owner_id):
+    owner = get_owner(owner_id)
+    if not owner:
         print(f"Error: Owner ID '{owner_id}' does not exist.")
         return
 
-    rental_price = prompt_float("Rental Price per Day (INR): ")
+    daily_rate = prompt_float("Daily Rate (INR): ")
     availability = prompt_choice("Availability Status:", AVAILABILITY_STATES, default="Available")
     condition = prompt_choice("Equipment Condition:", CONDITION_STATES, default="Good")
 
     rows.append({
         "equipment_id": eq_id,
         "name": name,
-        "equipment_type": eq_type,
-        "owner_id": owner_id,
-        "rental_price": f"{rental_price:.2f}",
+        "category": eq_type,
+        "owner_name": owner["name"],
+        "owner_contact": owner["contact"],
+        "daily_rate": f"{daily_rate:.2f}",
         "availability": availability,
         "condition": condition,
     })
@@ -343,25 +346,25 @@ def view_all_equipment():
         print("No equipment records found.")
         return
     print(
-        f"\n{'ID':<7} {'Name':<22} {'Type':<16} {'Owner':<7} "
-        f"{'Price/Day':<10} {'Availability':<13} {'Condition'}"
+        f"\n{'ID':<7} {'Name':<22} {'Category':<16} {'Owner':<18} {'Contact':<13} "
+        f"{'Rate/Day':<10} {'Availability':<13} {'Condition'}"
     )
-    print("-" * 95)
+    print("-" * 115)
     for r in rows:
         print(
-            f"{r['equipment_id']:<7} {r['name']:<22} {r['equipment_type']:<16} "
-            f"{r['owner_id']:<7} {r['rental_price']:<10} "
+            f"{r['equipment_id']:<7} {r['name']:<22} {r['category']:<16} "
+            f"{r['owner_name']:<18} {r['owner_contact']:<13} {r['daily_rate']:<10} "
             f"{r['availability']:<13} {r['condition']}"
         )
 
 
 def search_equipment():
-    query = input("Search by Equipment ID, Type, Name, or Availability: ").strip().lower()
+    query = input("Search by Equipment ID, Category, Name, or Availability: ").strip().lower()
     rows = load_records(EQUIPMENT_FILE)
     matches = [
         r for r in rows
         if query in r["equipment_id"].lower()
-        or query in r["equipment_type"].lower()
+        or query in r["category"].lower()
         or query in r["name"].lower()
         or query in r["availability"].lower()
     ]
@@ -369,14 +372,14 @@ def search_equipment():
         print("No matching equipment found.")
         return
     print(
-        f"\n{'ID':<7} {'Name':<22} {'Type':<16} {'Owner':<7} "
-        f"{'Price/Day':<10} {'Availability':<13} {'Condition'}"
+        f"\n{'ID':<7} {'Name':<22} {'Category':<16} {'Owner':<18} {'Contact':<13} "
+        f"{'Rate/Day':<10} {'Availability':<13} {'Condition'}"
     )
-    print("-" * 95)
+    print("-" * 115)
     for r in matches:
         print(
-            f"{r['equipment_id']:<7} {r['name']:<22} {r['equipment_type']:<16} "
-            f"{r['owner_id']:<7} {r['rental_price']:<10} "
+            f"{r['equipment_id']:<7} {r['name']:<22} {r['category']:<16} "
+            f"{r['owner_name']:<18} {r['owner_contact']:<13} {r['daily_rate']:<10} "
             f"{r['availability']:<13} {r['condition']}"
         )
 
@@ -388,9 +391,9 @@ def update_equipment():
         if r["equipment_id"].upper() == eq_id:
             print("Press Enter to keep the current value.")
             r["name"] = input(f"Name [{r['name']}]: ").strip() or r["name"]
-            new_price = prompt_float(f"Rental Price/Day [{r['rental_price']}]: ", allow_blank=True)
-            if new_price is not None:
-                r["rental_price"] = f"{new_price:.2f}"
+            new_rate = prompt_float(f"Daily Rate [{r['daily_rate']}]: ", allow_blank=True)
+            if new_rate is not None:
+                r["daily_rate"] = f"{new_rate:.2f}"
             r["availability"] = prompt_choice(
                 "Availability:", AVAILABILITY_STATES, default=r["availability"]
             )
@@ -434,7 +437,7 @@ def add_maintenance_record():
         return
 
     cost = prompt_float("Maintenance Cost (INR): ")
-    status = prompt_choice("Maintenance Status:", MAINTENANCE_STATUSES, default="In Progress")
+    status = prompt_choice("Maintenance Status:", MAINTENANCE_STATUSES, default="Pending")
 
     rows.append({
         "maintenance_id": maint_id,
@@ -447,10 +450,9 @@ def add_maintenance_record():
     save_records(MAINTENANCE_FILE, rows)
 
     # Keep equipment status synchronized automatically
-    if status == "In Progress":
-        set_equipment_availability(eq_id, "Unavailable", "Under Maintenance")
-    elif status == "Pending":
-        set_equipment_availability(eq_id, eq["availability"], "Needs Maintenance")
+    if status == "Pending":
+        new_avail = "Rented" if eq["availability"] == "Rented" else "Maintenance"
+        set_equipment_availability(eq_id, new_avail, "Needs Maintenance")
     elif status == "Completed" and eq["availability"] != "Rented":
         set_equipment_availability(eq_id, "Available", "Good")
 
@@ -473,8 +475,8 @@ def update_maintenance_status():
             if eq:
                 if new_status == "Completed" and eq["availability"] != "Rented":
                     set_equipment_availability(r["equipment_id"], "Available", "Good")
-                elif new_status == "In Progress":
-                    set_equipment_availability(r["equipment_id"], "Unavailable", "Under Maintenance")
+                elif new_status == "Pending" and eq["availability"] != "Rented":
+                    set_equipment_availability(r["equipment_id"], "Maintenance", "Needs Maintenance")
             print(f"Maintenance '{maint_id}' updated to '{new_status}'.")
             return
     print(f"Maintenance ID '{maint_id}' not found.")

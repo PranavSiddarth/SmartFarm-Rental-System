@@ -1,0 +1,1 @@
+booking_id,farmer_id,equipment_id,start_date,return_date,actual_return_date,base_charge,transport_charge,maintenance_charge,late_charge,total_charge,advance_paid,pending_balance,status

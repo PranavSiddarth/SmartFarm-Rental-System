@@ -6,14 +6,15 @@ from datetime import date, datetime  # handles dates
 # data/ sits next to the modules/ folder
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")  # full path of the data folder
 
-# ASSUMED headers: replace them with the exact ones in SCHEMA.md
+# Exact headers from SCHEMA.md
 HEADERS = {  # file name -> column names
-    "farmers.csv": ["farmer_id", "name", "contact_number", "address"],  # farmer columns
-    "equipment.csv": ["equipment_id", "name", "type", "owner_name", "rental_price",  # equipment columns
-                      "availability", "condition"],  # equipment columns continued
+    "farmers.csv": ["farmer_id", "name", "contact", "address"],  # farmer columns
+    "equipment.csv": ["equipment_id", "name", "category", "owner_name", "owner_contact",  # equipment columns
+                      "daily_rate", "availability", "condition"],  # equipment columns continued
     "bookings.csv": ["booking_id", "farmer_id", "equipment_id", "start_date", "return_date",  # booking columns
-                     "total_amount", "advance_paid", "pending_balance", "status"],  # payment columns
-    "maintenance.csv": ["maintenance_id", "equipment_id", "date", "description", "cost"],  # service columns
+                     "actual_return_date", "base_charge", "transport_charge", "maintenance_charge",  # charge columns
+                     "late_charge", "total_charge", "advance_paid", "pending_balance", "status"],  # payment columns
+    "maintenance.csv": ["maintenance_id", "equipment_id", "date", "description", "cost", "status"],  # service columns
 }  # end of the dictionary
 
 
