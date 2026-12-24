@@ -1,1 +1,5 @@
 booking_id,farmer_id,equipment_id,start_date,return_date,actual_return_date,base_charge,transport_charge,maintenance_charge,late_charge,total_charge,advance_paid,pending_balance,status
+B001,F001,E001,2026-12-01,2026-12-04,2026-12-06,4500.00,400.00,0.00,400.00,5300.00,2000.00,3300.00,Completed
+B002,F002,E004,2026-11-20,2026-11-24,2026-11-25,2000.00,150.00,100.00,200.00,2450.00,2450.00,0.00,Completed
+B003,F003,E001,2026-12-22,2026-12-26,,6000.00,500.00,0.00,0.00,6500.00,3000.00,3500.00,Active
+B004,F004,E005,2026-12-23,2026-12-28,,9000.00,600.00,200.00,0.00,9800.00,4000.00,5800.00,Active

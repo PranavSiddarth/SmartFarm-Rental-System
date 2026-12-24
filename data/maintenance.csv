@@ -1,1 +1,3 @@
 maintenance_id,equipment_id,date,description,cost,status
+M001,E003,2026-12-20,Seed metering disc alignment and lubrication,1200.00,Pending
+M002,E004,2026-11-28,Impeller seal replacement and oil check,850.00,Completed

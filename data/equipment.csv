@@ -1,1 +1,6 @@
 equipment_id,name,category,owner_name,owner_contact,daily_rate,availability,condition
+E001,Mahindra 575 DI Tractor,Tractor,Prakash Reddy,9880112244,1500.00,Rented,Good
+E002,John Deere W70 Harvester,Harvester,Kavitha Nair,9986223355,3500.00,Available,Good
+E003,Shaktiman Multi-Crop Seed Drill,Seed Drill,Prakash Reddy,9880112244,800.00,Maintenance,Needs Maintenance
+E004,Kirloskar 5HP Irrigation Pump,Irrigation Pump,Kavitha Nair,9986223355,500.00,Available,Good
+E005,Swaraj 744 FE Tractor,Tractor,Kavitha Nair,9986223355,1800.00,Rented,Fair
